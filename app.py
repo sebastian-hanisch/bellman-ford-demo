@@ -424,7 +424,7 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Es gibt keinen negativen Zyklus** | Dann gibt es keine kürzeste Route. Bellman-Ford meldet den Zyklus, aber nach Lehrbuch erst nach n · m Kantenprüfungen; die Vorgänger-Prüfung findet ihn in wenigen Runden. Dijkstra merkt nichts. | (nichts zu tun: das Problem hat keine Lösung) |
-| **Der Aufwand ist tragbar** | Lehrbuch: n · m Prüfungen (im 40 × 40-Stadtnetz das 1 600-Fache von Dijkstra). Früher Abbruch: gut das 9-Fache, Warteschlange: knapp das 1.1-Fache - aber keine dieser Zahlen ist eine Garantie, die Reihenfolge entscheidet. | **Johnson**: einmal Bellman-Ford, dann Dijkstra |
+| **Der Aufwand ist hinnehmbar** | Lehrbuch: n · m Prüfungen (im 40 × 40-Stadtnetz das 1 600-Fache von Dijkstra). Früher Abbruch: gut das 9-Fache, Warteschlange: knapp das 1.1-Fache - aber keine dieser Zahlen ist eine Garantie, die Reihenfolge entscheidet. | **Johnson**: einmal Bellman-Ford, dann Dijkstra |
 | **Nur ein Start** | Bellman-Ford beantwortet die Entfernungen von **einem** Knoten zu allen. Für alle Paare müsste man n-mal rechnen. | **Floyd-Warshall**, **Johnson** |
 | **Es gibt keine Nebenbedingungen** | Bellman-Ford kennt nur eine Kostenart; Zeit gegen Energie gleichzeitig ist ein anderes Problem. | **Mehrkriterien-Routing** |
 """
