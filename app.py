@@ -89,7 +89,7 @@ st.markdown(
     """
 Dijkstra legt jeden Knoten einmal endgültig fest - und geht davon aus, dass eine Route nie billiger wird, wenn man Kanten anhängt. Mit einer **negativen Kante** (eine Rückvergütung, ein Umtausch mit Gewinn, eine Bergabfahrt, die mehr Energie zurückgibt, als sie kostet) stimmt das nicht mehr.
 **Bellman-Ford** verzichtet auf das endgültige Festlegen: es **prüft in jeder Runde alle Kanten** und verbessert jede Entfernung, die sich über eine Kante verbessern lässt. Nach Runde $k$ ist jede Route mit höchstens $k$ Kanten berücksichtigt, nach spätestens $n-1$ Runden ist Schluss.
-Verbessert sich in Runde $n$ noch etwas, gibt es einen **negativen Zyklus** - und damit keine kürzeste Route. Der Preis: viel mehr Arbeit als Dijkstra.
+Verbessert sich in Runde $n$ noch etwas, gibt es einen **negativen Zyklus** - und zu allen Zielen, die man von ihm aus erreicht, keine kürzeste Route. Der Preis: viel mehr Arbeit als Dijkstra.
 """
 )
 st.caption(
@@ -105,7 +105,7 @@ with st.expander("So funktioniert Bellman-Ford", expanded=True):
 2. **Runde:** für **jede Kante** $(u,v)$ mit Kosten $c$: ist $d(u)+c < d(v)$, wird $d(v)$ auf $d(u)+c$ gesenkt und $u$ als Vorgänger von $v$ gemerkt (eine **Lockerung**).
 3. **Wiederholen:** eine Route hat höchstens $n-1$ Kanten, wenn es keinen negativen Zyklus gibt. Nach Runde $k$ ist deshalb jede Route mit höchstens $k$ Kanten berücksichtigt - nach $n-1$ Runden stehen alle Entfernungen fest.
    Bricht man ab, sobald eine Runde nichts mehr ändert, ist man meist viel früher fertig (**früher Abbruch**). Eine **Warteschlange** prüft nur noch Kanten von Knoten, deren Wert sich gerade verbessert hat.
-4. **Negativer Zyklus:** ändert sich in Runde $n$ noch etwas, kann man die Kosten endlos senken, indem man den Zyklus wieder und wieder durchläuft: es gibt keine kürzeste Route. Den Zyklus selbst findet man über die Vorgänger.
+4. **Negativer Zyklus:** ändert sich in Runde $n$ noch etwas, kann man die Kosten endlos senken, indem man den Zyklus wieder und wieder durchläuft: zu den Zielen, die man von ihm aus erreicht, gibt es keine kürzeste Route. Die Demo gibt dann gar keine Route aus. Den Zyklus selbst findet man über die Vorgänger.
         """
     )
 
@@ -185,7 +185,7 @@ with st.sidebar:
         seed_widget("order_select")
         order = st.selectbox("Reihenfolge der Kanten", list(C.ORDER_LABELS), key="order_select", format_func=lambda k: C.ORDER_LABELS[k],
                              help="In welcher Reihenfolge eine Runde die Kanten prüft; Verbesserungen wirken sofort. Kanten \"wie im Netz\" laufen nach Startknoten - im Stadtnetz folgen die Knotennummern dem Raster, das ist eine günstige Reihenfolge. "
-                                  "\"Nahe zuerst\" braucht die wahren Entfernungen und ist nur eine Grenze, keine Möglichkeit. Am Ergebnis ändert nichts etwas.")
+                                  "\"Nahe zuerst\" braucht die wahren Entfernungen und ist nur eine Grenze, keine Möglichkeit. Am Ergebnis ändert die Reihenfolge nichts.")
         st.session_state[KEPT["order_select"]] = order
     else:
         order = st.session_state.get(KEPT["order_select"], C.DEFAULT_EDGE_ORDER)
@@ -298,6 +298,8 @@ st.markdown("---")
 
 st.markdown("## 🎯 Negative Kanten – Runde für Runde")
 st.caption("**Kantenprüfung** = eine Kante darauf ansehen, ob sie eine Entfernung verbessert - der Aufwand einer Suche, plattformfest. Laufzeiten stehen nur als Messwerte im Vergleich unten.")
+if not small:
+    st.caption("Gezeigtes **Ziel**: der Knoten, an dem Dijkstra am weitesten über den richtigen Kosten liegt; liegt Dijkstra nirgends daneben, ein fest vorgegebener Knoten. Wie oft Dijkstra insgesamt falsch liegt, zeigen die Werte darunter.")
 code = ev.verdict(a)
 if code == "unreachable":
     st.warning("⚠️ Das Ziel ist vom Start aus nicht erreichbar.")
@@ -362,7 +364,7 @@ if st.session_state.get("effort_on"):
     c2.table({"Verfahren": ["Lehrbuch", "früher Abbruch (Netz)", "früher Abbruch (zufällig)", "Warteschlange", "Dijkstra"],
               f"Prüfungen bei {_num(big['n'])} Knoten": [_num(big["textbook"]), _num(big["early_stop"]), _num(big["early_random"]), _num(big["queue"]), _num(big["dijkstra"])]})
     st.caption(f"Stadtnetz ohne negative Kanten, Start unten links, Mittel über 5 feste Netze. Das **Lehrbuch** prüft immer n · m Kanten: bei {_num(big['n'])} Knoten {big['textbook'] / big['dijkstra']:.0f}-mal so viel wie Dijkstra. "
-               f"**Früher Abbruch** braucht höchstens eine Runde mehr, als die kürzeste Route zum entferntesten Knoten Kanten hat (die letzte Runde bestätigt nur), wenn die Reihenfolge ungünstig ist (hier {big['hop_depth']:.0f} Kanten); bei günstiger Reihenfolge {big['rounds_early']:.1f}, bei zufälliger {big['rounds_random']:.1f} Runden: "
+               f"**Früher Abbruch** braucht bei jeder Reihenfolge höchstens eine Runde mehr, als die billigste Route mit den meisten Kanten hat (hier im Mittel {big['hop_depth']:.0f} Kanten; die letzte Runde bestätigt nur); mit der Reihenfolge \"wie im Netz\" sind es {big['rounds_early']:.1f}, mit zufälliger {big['rounds_random']:.1f} Runden: "
                f"{big['early_stop'] / big['dijkstra']:.1f}-fach bzw. {big['early_random'] / big['dijkstra']:.1f}-fach so viele Prüfungen wie Dijkstra. Die **Warteschlange** liegt bei {big['queue'] / big['dijkstra']:.2f}-fach.")
 
 st.markdown("---")
@@ -397,7 +399,7 @@ if st.session_state.get("wrong_on"):
     same_rounds = len({round(r["rounds"], 6) for r in prows}) == 1
     st.caption(f"Links: E-Lieferwagen im 16 × 16-Netz mit 30 m Hügeln, Start unten links, Mittel über 5 Netze; bei 60 % Rückgewinnung sind {r0['neg_share']:.1%} der Kanten negativ und Dijkstra hat an {r0['wrong_share']:.1%} der Knoten falsche Kosten "
                f"(in {r0['seeds_with_alarm']} von {r0['seeds']} Netzen schlägt er Alarm). Es gab in keinem Netz einen negativen Zyklus. Rechts: Zufallsnetz mit 400 Knoten, vier Startknoten je Netz; bei Spanne {r1['pot']} sind {r1['neg_share']:.1%} der Kanten negativ und Dijkstra liegt an {r1['wrong_share']:.1%} der Knoten falsch. "
-               + ("Die **Runden von Bellman-Ford bleiben bei jeder Spanne dieselben**: die Potenziale ändern nicht, welche Routen kürzeste sind, und heben sich in jedem Vergleich auf. Genau das nutzt **Johnson** (siebtes Stück der Linie): ein Mal Bellman-Ford rechnen, damit alle Kanten nichtnegativ machen, dann Dijkstra." if same_rounds else ""))
+               + ("Die **Runden von Bellman-Ford bleiben bei jeder Spanne dieselben** (bei fester Kantenreihenfolge, hier wie im Netz): die Potenziale ändern nicht, welche Routen kürzeste sind, und heben sich in jedem Vergleich auf. Genau das nutzt **Johnson** (siebtes Stück der Linie): ein Mal Bellman-Ford rechnen, damit alle Kanten nichtnegativ machen, dann Dijkstra." if same_rounds else ""))
 
 st.markdown("---")
 
@@ -423,7 +425,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Es gibt keinen negativen Zyklus** | Dann gibt es keine kürzeste Route. Bellman-Ford meldet den Zyklus, aber nach Lehrbuch erst nach n · m Kantenprüfungen; die Vorgänger-Prüfung findet ihn in wenigen Runden. Dijkstra merkt nichts. | (nichts zu tun: das Problem hat keine Lösung) |
+| **Es gibt keinen negativen Zyklus** | Dann gibt es zu den Zielen, die man vom Zyklus aus erreicht, keine kürzeste Route. Bellman-Ford meldet den Zyklus, aber nach Lehrbuch erst nach n · m Kantenprüfungen; die Vorgänger-Prüfung findet ihn in wenigen Runden. Dijkstra merkt nichts. | (nichts zu tun: für diese Ziele gibt es keine Lösung) |
 | **Der Aufwand ist hinnehmbar** | Lehrbuch: n · m Prüfungen (im 40 × 40-Stadtnetz das 1 600-Fache von Dijkstra). Früher Abbruch: gut das 9-Fache, Warteschlange: knapp das 1.1-Fache - aber keine dieser Zahlen ist eine Garantie, die Reihenfolge entscheidet. | **Johnson**: einmal Bellman-Ford, dann Dijkstra |
 | **Nur ein Start** | Bellman-Ford beantwortet die Entfernungen von **einem** Knoten zu allen. Für alle Paare müsste man n-mal rechnen. | **Floyd-Warshall**, **Johnson** |
 | **Es gibt keine Nebenbedingungen** | Bellman-Ford kennt nur eine Kostenart; Zeit gegen Energie gleichzeitig ist ein anderes Problem. | **Mehrkriterien-Routing** |
@@ -446,12 +448,12 @@ Bei sofortiger Wirkung der Lockerungen ("in place") gilt nur $d_k(v) \le$ dieser
 **Abbruch nach $n-1$ Runden.** Ohne negativen Zyklus hat eine kürzeste Route keinen Knoten doppelt (ein Kreis kostet $\ge 0$ und ließe sich weglassen), also höchstens $n-1$ Kanten. Nach Runde $n-1$ ist $d=\delta$, und keine Kante lässt sich mehr lockern.
 
 **Negativer Zyklus.** Gibt es einen von $s$ erreichbaren Zyklus $Z$ mit $c(Z)<0$, lässt sich in jeder Runde noch eine Kante von $Z$ lockern: wäre für alle $(u,v)\in Z$ schon $d(v)\le d(u)+c_{uv}$, ergäbe Summieren über $Z$ die Ungleichung $0 \le c(Z)$, ein Widerspruch.
-Die Prüfrunde $n$ findet also eine Verbesserung. Den Zyklus liefern die Vorgänger-Zeiger: **jeder Kreis in den Zeigern ist ein negativer Zyklus** (Summe der Ungleichungen $d(v) \ge d(\pi(v))+c_{\pi(v)v}$ um den Kreis, mit strenger Ungleichung bei der zuletzt gesetzten Kante) - das ist die Vorgänger-Prüfung.
+Die Prüfrunde $n$ findet also eine Verbesserung. Für jedes von $Z$ aus erreichbare Ziel gibt es dann keine kürzeste Route; die übrigen Ziele hätten eine, die Demo bricht aber ab und gibt gar keine Route aus. Den Zyklus liefern die Vorgänger-Zeiger: **jeder Kreis in den Zeigern ist ein negativer Zyklus** (Summe der Ungleichungen $d(v) \ge d(\pi(v))+c_{\pi(v)v}$ um den Kreis, mit strenger Ungleichung bei der zuletzt gesetzten Kante) - das ist die Vorgänger-Prüfung.
 
-**Aufwand.** Lehrbuch $\Theta(n\cdot m)$, früher Abbruch $O(m\cdot r)$ mit der Rundenzahl $r \le n$ (bei ungünstiger Reihenfolge $r$ = größte Kantenzahl einer kürzesten Route plus 1), Warteschlange im schlechtesten Fall wieder $O(n\cdot m)$.
+**Aufwand.** Lehrbuch $\Theta(n\cdot m)$, früher Abbruch $O(m\cdot r)$ mit der Rundenzahl $r$ (ohne negativen Zyklus gilt bei jeder Reihenfolge $r \le h+1$, wobei $h$ die größte Kantenzahl ist, die eine billigste Route zu einem Ziel mindestens braucht), Warteschlange im schlechtesten Fall wieder $O(n\cdot m)$.
 
 **Potenziale (Vorgriff auf Johnson).** Für beliebige $p:V\to\mathbb{R}$ ersetze $c'_{uv}=c_{uv}+p(u)-p(v)$. Jede Route $P: s\leadsto v$ ändert ihre Kosten um $p(s)-p(v)$: **die kürzesten Routen bleiben dieselben**, jeder Kreis behält seine Kosten (kein neuer negativer Zyklus).
-Bellman-Ford verhält sich deshalb bei jedem $p$ gleich (jede Lockerung $d(u)+c_{uv}<d(v)$ ist zu $d'(u)+c'_{uv}<d'(v)$ äquivalent) - Dijkstra nicht. Wählt man $p=\delta$ (aus einem Bellman-Ford-Lauf ab einem Hilfsknoten), sind alle $c'\ge 0$.
+Bei fester Kantenreihenfolge verhält sich Bellman-Ford deshalb bei jedem $p$ gleich (jede Lockerung $d(u)+c_{uv}<d(v)$ ist zu $d'(u)+c'_{uv}<d'(v)$ äquivalent) - Dijkstra nicht. Wählt man $p=\delta$ (aus einem Bellman-Ford-Lauf ab einem Hilfsknoten), sind alle $c'\ge 0$.
 
 Implementiert in `bf_graph.py` (CSR-Graph), `bf_queues.py` (Warteschlange für Dijkstra), `bf_algorithm.py` (vier Varianten, Kantenreihenfolgen, Vorgänger-Prüfung, Dijkstra mit Alarm), `bf_scenario.py` (Netze), `bf_evaluation.py` (Kennzahlen, Experimente).
         """

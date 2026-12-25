@@ -85,6 +85,15 @@ def test_hill_and_recuperation_help_numbers():
     assert all(r["cycles"] == 0 for r in rec) and [r["seeds_with_alarm"] for r in rec] == [0, 0, 1, 4, 5, 5]
 
 
+def test_the_rounds_stay_the_same_only_when_the_edge_order_does_not_depend_on_the_distances():
+    # README und App: "bei fester Kantenreihenfolge"; "nahe zuerst" und "ferne zuerst" sortieren nach den Entfernungen, die sich mit den Potenzialen ändern
+    def rounds(order, pot):
+        return [alg.bellman_ford(sc.build_random(400, C.DEFAULT_DEGREE, pot, sd), 0, "early_stop", order, seed=sd).rounds for sd in C.SWEEP_SEEDS]
+
+    assert rounds("as_given", 0) == rounds("as_given", 20) and rounds("random", 0) == rounds("random", 20)
+    assert rounds("near_first", 0) != rounds("near_first", 20) and rounds("far_first", 0) != rounds("far_first", 20)
+
+
 def test_potential_help_numbers_and_the_rounds_do_not_change():
     rows = {r["pot"]: r for r in ev.potential_sweep()}
     assert [rows[p]["neg_share"] * 100 for p in (2, 8, 20)] == pytest.approx([1.1, 11.1, 27.1], abs=0.1)

@@ -40,7 +40,7 @@ class BellmanFord:
     source: int = 0
 
     def route(self, target):
-        """Kürzeste Route zum Ziel als Knotenfolge; leer, wenn nicht erreichbar oder wenn ein negativer Zyklus erreichbar ist (dann gibt es keine kürzeste)."""
+        """Kürzeste Route zum Ziel als Knotenfolge; leer, wenn nicht erreichbar oder wenn ein negativer Zyklus erreichbar ist (dann werden auch die Routen zu Zielen, die der Zyklus nicht berührt, nicht zu Ende gerechnet)."""
         if self.negative_cycle or not np.isfinite(self.dist[target]):
             return []
         path = [int(target)]
