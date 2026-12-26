@@ -92,6 +92,17 @@ Dijkstra legt jeden Knoten einmal endgültig fest - und geht davon aus, dass ein
 Verbessert sich in Runde $n$ noch etwas, gibt es einen **negativen Zyklus** - und zu allen Zielen, die man von ihm aus erreicht, keine kürzeste Route. Der Preis: viel mehr Arbeit als Dijkstra.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/bellman-ford-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Stellen Sie sich ein Frachtnetz vor, in dem eine Strecke eine **Gutschrift** bringt, weil der Wagen dort Rückfracht mitnimmt. Wer immer den günstigsten offenen Ort endgültig abhakt, kann dann zu teure Wege melden. **Bellman-Ford** hakt nichts ab: Er prüft in Runden alle Strecken und überschreibt jeden Wert, der sich verbessern lässt. Ändert sich eine Runde lang nichts mehr, ist er fertig. Ist vom Start aus eine Rundfahrt erreichbar, die Geld bringt, hört das Verbessern nicht auf: Dann gibt es für die Orte dahinter keinen günstigsten Weg, und das Verfahren meldet die Rundfahrt. Der Preis sind zusätzliche Prüfungen: je nach Fassung und Netz nur wenig mehr als bei Dijkstra oder ein Vielfaches.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/bellman-ford-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - fünftes Stück der Kürzeste-Wege-Linie der \"Konzepte\"-Reihe, Fortsetzung der Dijkstra-Demo - **ein** Verfahren an einem wachsenden Beispiel. "
     "Die Schwächen von Bellman-Ford sind der Aufwand (Größenordnung $n \\cdot m$ im Lehrbuch) und dass es nur **einen** Start bedient. Das Verfahren geht auf Ford (1956) und Bellman (1958) zurück; "
@@ -436,6 +447,27 @@ st.caption("Die Nachbarn der Kürzeste-Wege-Linie: Floyd-Warshall, Johnson und M
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/bellman-ford-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind ein gerichtetes Netz mit Kosten an den Kanten, die auch negativ sein dürfen, und ein Startknoten. Gesucht sind die Kosten einer billigsten Route zu jedem Knoten oder die Meldung, dass es keine gibt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G=(V,E)$ | Netz mit Knoten $V$ (Orte) und gerichteten Kanten $E$ (Strecken) |
+| $n$, $m$ | Zahl der Knoten und Kanten |
+| $c_{uv}$ | Kosten der Kante von $u$ nach $v$, negativ erlaubt |
+| $s$ | Startknoten |
+| $\delta(v)$ | Kosten einer billigsten Route von $s$ nach $v$ (der wahre Wert) |
+| $d(v)$ | bisher beste bekannte Kosten nach $v$, kann noch sinken |
+| $d_k(v)$ | Kosten der billigsten Route nach $v$ mit höchstens $k$ Kanten |
+| $\pi(v)$ | Vorgänger von $v$ auf der bisher besten Route |
+| $p(v)$ | Potenzial: eine Zahl je Knoten zum Umgewichten der Kosten |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/bellman-ford-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Modell.** Gerichteter Graph $G=(V,E)$ mit Kosten $c_e \in \mathbb{R}$ (negativ erlaubt), Start $s$, $n=|V|$, $m=|E|$. Gesucht: $\delta(v)=\min$ über alle Routen $s \leadsto v$ von der Summe der Kosten - oder die Feststellung, dass es keinen kleinsten Wert gibt.
